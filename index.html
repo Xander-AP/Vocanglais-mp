@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocab d'anglais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vif mais net, un carnet de vocabulaire qu'on a envie de rouvrir
+   IDEA: la boîte de fiches (Leitner) : chaque mot monte de case quand on le sait
+   PICTURE: la jauge de préparation globale + la carte-question, grande
+   COLOUR and TYPE: blanc, encre, carmin pour l'anglais, bleu de Prusse pour le français ; Literata + Libre Franklin
+   LAYOUT: bandeau titre + jauge, onglets, cartes de chapitres, puis zone de jeu */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mut:light-dark(#5b6170,#9aa2b2);--card:light-dark(#f5f6f8,#171b22);--line:light-dark(#dfe2e8,#2a303b);--en:light-dark(#c1121f,#ff5c66);--fr:light-dark(#0b4f8a,#5aa8f0);--ok:light-dark(#11734b,#3ccf8e);--near:light-dark(#a35d00,#f0a73a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.prompt{font-family:Literata,Georgia,serif;text-wrap:balance}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+h1 .e{color:var(--en)}h1 .f{color:var(--fr)}
+.lead{color:var(--mut);margin:0;max-width:56ch}
+.gauge{display:grid;grid-template-columns:120px auto;gap:16px;align-items:center}
+.gauge svg{width:120px;height:120px}
+.gauge b{display:block;font-size:22px}.gauge small{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+button,.chip{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,.chip:focus-within{outline:3px solid var(--fr);outline-offset:2px}
+button.on,.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--en);border-color:var(--en);color:#fff;font-weight:800;font-size:18px;padding:12px 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ch{text-align:left;padding:16px;display:block;width:100%;border-width:2px}
+.ch.sel{border-color:var(--en);background:light-dark(#fff3f3,#2a1518)}
+.ch .n{font-size:13px;color:var(--mut)}.ch h3{margin:2px 0 0;font-size:21px;line-height:1.15}
+.ch .t{color:var(--fr);font-size:15px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.ch .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:18px 32px;margin:24px 0;align-items:flex-end}
+.opts label.h{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px}
+.chip input{width:18px;height:18px;margin:0}
+.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:12px;font-size:15px}
+.hud b{font-size:20px}.hud .sp{flex:1}
+.prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:18px}.prog i{display:block;height:100%;background:var(--fr);transition:width .3s}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,40px);max-width:760px}
+.dir{font-size:14px;font-weight:600}
+.prompt{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:10px 0 22px;font-weight:700;overflow-wrap:anywhere}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.ans input{flex:1 1 240px;font:inherit;font-size:20px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.hint{color:var(--mut);font-family:ui-monospace,monospace;letter-spacing:.08em;margin-top:12px;min-height:1.5em}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;display:none}
+.fb.show{display:block}.fb h4{margin:0 0 4px;font-size:19px}
+.fb.ok{background:light-dark(#e6f6ee,#10261c)}.fb.ok h4{color:var(--ok)}
+.fb.near{background:light-dark(#fff4e2,#2a2010)}.fb.near h4{color:var(--near)}
+.fb.no{background:light-dark(#fdecee,#2a1518)}.fb.no h4{color:var(--en)}
+.fb .acc{font-size:17px}.fb .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pts{font-weight:800}
+.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.25)}}
+.big{font-size:clamp(44px,9vw,80px);font-family:Literata,serif;font-weight:700;line-height:1;margin:6px 0}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:14px 0 22px}.stats div{font-size:15px;color:var(--mut)}.stats b{display:block;font-size:24px;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin-bottom:28px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.e{color:var(--en)}td.f{color:var(--fr)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mut);margin-left:6px;white-space:nowrap}
+.mini{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);white-space:nowrap}
+.mini span{display:inline-block;width:44px;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.mini span i{display:block;height:100%}
+.search{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px);margin-bottom:18px}
+.muted{color:var(--mut);font-size:14px}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}.confirm.show{display:flex}
+[hidden]{display:none!important}
+@media(max-width:600px){.top .wrap{grid-template-columns:1fr}.gauge{grid-template-columns:90px auto}.gauge svg{width:90px;height:90px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>Vocab d'anglais <span class="e">EN</span> ⇄ <span class="f">FR</span></h1>
+    <p class="lead">Un quiz par chapitre du manuel. Chaque bonne réponse fait monter le mot d'une case (0 à 5) ; la jauge te dit si tu es prêt.</p>
+  </div>
+  <div class="gauge"><svg id="ring" viewBox="0 0 120 120"></svg><div><b id="lvl"></b><small id="xp"></small></div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="tabs"><button class="tab on" data-v="setup">S'entraîner</button><button class="tab" data-v="list">Liste des mots</button></div>
+
+  <section id="setup">
+    <h2 style="margin:0 0 4px;font-size:24px">Choisis tes chapitres</h2>
+    <p class="muted" style="margin:0 0 14px">Clique pour sélectionner (plusieurs possibles).</p>
+    <div class="grid" id="chs"></div>
+    <div class="opts">
+      <div><label class="h">Sens</label><div class="seg" id="mode">
+        <button data-m="ef" class="on">Anglais → Français</button><button data-m="fe">Français → Anglais</button><button data-m="mix">Mélange</button></div></div>
+      <div><label class="h">Nombre de questions</label><div class="seg" id="len">
+        <button data-n="10">10</button><button data-n="20" class="on">20</button><button data-n="40">40</button><button data-n="999">Tout</button></div></div>
+      <div class="seg">
+        <label class="chip"><input type="checkbox" id="ext" checked> Mots des encadrés</label>
+        <label class="chip"><input type="checkbox" id="weak"> Mes mots faibles seulement</label>
+      </div>
+    </div>
+    <button class="go" id="start">Lancer le quiz</button>
+    <p class="muted" id="msg"></p>
+  </section>
+
+  <section id="play" hidden>
+    <div class="hud"><span>Score <b id="sc">0</b></span><span>Série <b id="st">0</b></span><span id="qn" class="muted"></span><span class="sp"></span><button id="quit">Arrêter</button></div>
+    <div class="prog"><i id="pg"></i></div>
+    <div class="qcard">
+      <div class="dir" id="dir"></div>
+      <div class="prompt" id="pr"></div>
+      <div class="ans"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta traduction…"><button class="go" id="ok" style="font-size:16px">Valider</button></div>
+      <div class="ans" style="margin-top:10px"><button id="hb">Indice (−50 %)</button><button id="skip">Je ne sais pas</button></div>
+      <div class="hint" id="hint"></div>
+      <div class="fb" id="fb"></div>
+    </div>
+    <p class="muted">Entrée pour valider, puis Entrée pour passer à la suite. Les articles (a, the, to, un, le…), sb/qn et les majuscules ne comptent pas.</p>
+  </section>
+
+  <section id="end" hidden></section>
+
+  <section id="list" hidden>
+    <input class="search" id="q" placeholder="Chercher un mot…">
+    <div id="lists"></div>
+    <div class="ans" style="align-items:center"><button id="rst">Remettre ma progression à zéro</button>
+      <span class="confirm" id="cf">Sûr ? <button id="cfy" class="on">Oui, tout effacer</button><button id="cfn">Annuler</button></span></div>
+  </section>
+</div></main>
+
+<script>
+{
+/* ===== DONNÉES =====
+   Une ligne = "anglais = français". Variantes séparées par |, partie facultative entre ( ).
+   Une ligne qui commence par * = mot tiré d'un encadré/texte. Pour ajouter un chapitre, copier un bloc. */
+const RAW=[
+{id:'42',t:'Computer Science',f:"L'informatique",s:'from literacy to digiracy',w:String.raw`
+information = l'information|les données
+information technology|IT = les technologies de l'information
+the information revolution = la révolution informatique
+the computer age|the information age = l'ère de l'informatique
+computer science|computing = l'informatique
+to be computer literate = savoir utiliser un ordinateur
+computer literacy = le fait de savoir utiliser un ordinateur
+a computer scientist|a computer engineer|an IT specialist = un informaticien|une informaticienne
+a programmer|a programer = un programmeur|une programmeuse
+a software engineer = un ingénieur en logiciel
+to computerize = informatiser
+computerization = l'informatisation
+a computer geek|a computer nerd|a techie = un mordu d'informatique|un fana d'informatique|un geek
+the digerati = les gens qui s'y connaissent en informatique
+digital natives = la génération de ceux qui sont nés à l'ère de l'informatique|les natifs du numérique
+computerese|computerspeak = le jargon des informaticiens
+a (micro-)processor = un (micro-)processeur
+a chip = une puce (électronique)
+a byte = un octet
+a megabyte = un méga-octet
+a gigabyte = un giga-octet
+digital = numérique
+to digitize|to digitalize = numériser|digitaliser
+digitization = la numérisation
+the digital era = l'ère numérique
+the digital divide = le fossé numérique
+hardware = le matériel
+a mainframe (computer) = une unité centrale
+a PC|a personal computer = un PC|un ordinateur personnel
+a home computer = un ordinateur familial
+a server = un serveur
+a desktop (computer) = un ordinateur de bureau
+a laptop (computer) = un ordinateur portable
+a palmtop (computer) = un ordinateur de poche
+a netbook = un netbook
+a tablet computer|a tablet PC|a tablet = un ordinateur tablette|une tablette
+an e-reader = une liseuse
+memory = la mémoire
+ROM|read-only memory = la mémoire morte
+RAM|random access memory = la mémoire RAM|la mémoire vive
+a memory stick|a USB key = une clé USB
+a hard disk = un disque dur
+a screen = un écran
+a touchscreen = un écran tactile
+a printer = une imprimante
+a key = une touche
+a keyboard = un clavier
+a mousepad = un tapis de souris
+to enter a word|to type in a word = saisir un mot|entrer un mot
+to click on an icon = cliquer sur une icône
+to double click = double-cliquer
+with a few clicks|in a few clicks = en quelques clics
+to cut and paste|to copy and paste = copier-coller
+to scroll sth up = faire défiler vers le haut|dérouler vers le haut
+to scroll sth down = faire défiler vers le bas|dérouler vers le bas
+to sort = trier
+to delete|to erase = effacer
+to save = sauvegarder|enregistrer
+to store information = stocker des données|stocker des informations
+a backup copy = une copie de sauvegarde
+to print = imprimer|tirer
+a print-out = une sortie imprimante
+software = des logiciels|les logiciels
+a software programme|a piece of software|an application = un logiciel|une application
+to upgrade|to update = mettre à jour
+a word processor = un traitement de texte
+a spreadsheet = un tableur
+a database = une base de données
+user-friendly = convivial
+freeware|shareware = des logiciels gratuits
+a bug = un bogue|un bug
+a virus = un virus
+to hack into a system = pénétrer dans un système|s'introduire dans un système
+to crack a code = trouver un code|déchiffrer un code
+to crack a password = trouver un mot de passe
+a hacker|a cracker = un pirate informatique|un hacker
+digital piracy = le piratage sur internet
+a videogame = un jeu vidéo
+a videogamer = un joueur de jeu vidéo
+a videogame console = une console de jeu vidéo
+a massively multiplayer online role-playing game|MMORPG = un MMORPG
+an avatar = un avatar
+* every spare moment = tous les moments libres
+* vistas = des perspectives
+* every two years = tous les deux ans
+* electronic devices = des appareils électroniques
+* imbalances = des déséquilibres
+* distribution = la répartition
+* Moore's law = la loi de Moore
+* to prompt = inciter
+* utterly = complètement
+* to develop (a machine) = mettre au point
+* to dismantle = démanteler
+* malicious = malveillant
+* malware = un logiciel malveillant|des logiciels malveillants
+* surreptitiously = clandestinement
+* consent = le consentement
+* harmless = inoffensif
+* lowbrow = trop peu intellectuel
+`},
+{id:'43',t:'The Internet',f:'Internet',s:'surfing on the web',w:String.raw`
+information highways = les autoroutes de l'information
+the information revolution = la révolution de l'information
+the flow of information = le flux d'informations|la circulation des informations
+information processing = le traitement de l'information
+to process data = traiter des données
+cyberspace = le cyberespace
+cloud computing = l'informatique en nuage|l'informatique dématérialisée|l'infonuagique
+a network = un réseau
+the web = la toile
+a link = un lien
+a hyperlink = un lien hypertexte
+a portal = un portail
+a user name|a login (name) = un identifiant|un nom d'utilisateur
+a password = un mot de passe
+a nickname = un pseudo(nyme)
+an alias = un alias
+personal data = des données personnelles
+confidential data = des données confidentielles
+to type in one's password|to enter one's password = taper son mot de passe
+to install a firewall = installer un pare-feu
+to surf on the internet|to surf the net = surfer sur internet
+to go online|to use the internet|to browse the net = aller sur internet
+an internet user|a web user|a web surfer = un internaute
+a browser = un navigateur
+a search engine = un moteur de recherche
+to type = taper (à la machine)
+to download = télécharger
+to upload = télécharger vers un serveur
+to visit a website|to check a website = aller sur un site internet|visiter un site internet
+to log in to a site|to log on to a site = se connecter à un site
+to log off = se déconnecter
+a messaging service = une messagerie
+to check one's mail = regarder son courrier|vérifier son courrier
+to forward a message = faire suivre un message
+to send an attachment = envoyer une pièce jointe
+an auction site = un site de vente aux enchères
+an internet recruitment site = un site de recrutement sur internet
+a chat room = un salon de discussion|un forum
+a dating site = un site de rencontres
+a social networking site = un réseau de socialisation|un réseau social
+a video-sharing site = un site d'hébergement de vidéos
+to post a video = mettre une vidéo en ligne
+to meet sb face to face|to meet sb offline = rencontrer qn physiquement
+to host a site = héberger un site
+high-speed internet access = le haut débit
+broadband = à large bande
+ADSL|broadband access = l'ADSL
+a service provider|an internet access provider|an ISP = un fournisseur d'accès (internet)
+to have access to a website = avoir accès à un site
+to access a website = accéder à un site|avoir accès à un site
+to access information = accéder à des informations|avoir accès à des informations
+to restrict internet access = limiter l'accès à internet|filtrer l'accès à internet
+to deny sb access to a site|to refuse sb access to a site = refuser à qn l'accès à un site
+censorship = la censure
+a blogger = un blogueur
+to circumvent censorship|to bypass censorship = contourner la censure
+e-business = l'e-commerce|le commerce électronique
+online shopping = le commerce en ligne
+to cybershop = faire ses courses en ligne
+to hack into a system = s'introduire dans un système informatique
+to deface a site = dégrader un site
+a security breach = une atteinte à la sécurité
+to disable a site|to crash a site = mettre un site hors d'état
+cybercrime = la cybercriminalité
+cybertheft = le vol de données électroniques
+identity theft = le vol d'identité
+phishing = l'hameçonnage
+cyberwar = la guerre informatique|la guerre cybernétique
+a cyber attack = une attaque informatique
+cyberdefense = la cyberdéfense
+a filesharing site = un site de partage de fichiers
+to swap = échanger
+filesharers = ceux qui partagent des fichiers
+a music file = un fichier de musique
+an MP3 file = un fichier MP3
+an MP3 player = un lecteur MP3|un baladeur MP3
+to stream music = écouter de la musique en ligne|écouter de la musique en streaming
+a track = un morceau (de musique)
+pirated videos = des vidéos piratées
+to burn a CD = graver un CD|griller un CD
+a telephone operator = un opérateur de téléphonie
+intellectual property = la propriété intellectuelle
+a patent = un brevet
+copyrights = les droits d'auteur|le copyright
+regulation = la réglementation
+artistic copyright = la propriété artistique
+to charge sb for sth = faire payer qn pour qch
+to infringe on sb's rights = léser les droits de qn|porter atteinte aux droits de qn
+a copyright infringement = une atteinte aux droits d'auteur
+copyright violations = les violations des droits d'auteur
+copyright losses = les pertes sur droits d'auteur
+rights holders = les détenteurs de droits (d'auteur)
+to crack down on illegal downloading = réprimer le téléchargement illégal
+to disconnect a user = priver un internaute d'accès internet
+to track sb down = traquer qn|retrouver qn|localiser qn
+to prosecute sb = poursuivre qn en justice
+a warning = un avertissement
+a fine = une amende
+to fine sb = condamner qn à une amende
+* the spread (of information) = la diffusion
+* notorious = tristement célèbre
+* big data = les mégadonnées|le big data
+* information overload|information glut|data smog = la surinformation|la surabondance d'information
+* disinformation = la désinformation
+* filter bubbles = les bulles de filtre
+* an echo chamber = une chambre d'écho
+* to foster = encourager
+* to usher in = introduire
+* to disrupt = interrompre
+* to stymie = bloquer
+* to crowdfund = trouver un financement communautaire
+* to go towards = participer à
+* smart meters = des compteurs intelligents
+* remotely = à distance
+* the Internet of Things|IoT = l'Internet des objets
+`}
+];
+
+const CH=RAW.map(c=>({...c,words:c.w.trim().split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const x=l.startsWith('*');const [e,f]=l.replace(/^\*\s*/,'').split(' = ');
+  return {k:c.id+':'+i,ch:c.id,x,en:e.split('|').map(s=>s.trim()),fr:f.split('|').map(s=>s.trim())};})}));
+const W={};CH.forEach(c=>c.words.forEach(w=>W[w.k]=w));
+
+/* ===== SAUVEGARDE ===== */
+const KEY='vocab-anglais-v1';
+let S={m:{},xp:0};
+try{const r=localStorage.getItem(KEY);if(r)S={m:{},xp:0,...JSON.parse(r)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const box=(k,d)=>(S.m[k]&&S.m[k][d])||0;
+const setBox=(k,d,v)=>{S.m[k]=S.m[k]||{};S.m[k][d]=Math.max(0,Math.min(5,v))};
+const mast=w=>(box(w.k,'ef')+box(w.k,'fe'))/10;
+const ready=ws=>ws.length?ws.reduce((a,w)=>a+mast(w),0)/ws.length:0;
+const LV=[[.25,'Débutant','#c1121f'],[.5,'En route','#d9822b'],[.75,'Presque prêt','#c9a400'],[.9,'Prêt pour la colle','#2a9d6a'],[1.01,'Maîtrisé','#11734b']];
+const level=p=>LV.find(l=>p<l[0]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== CORRECTION ===== */
+const expand=s=>{const m=s.match(/\(([^()]*)\)/);if(!m)return[s.replace(/\s+/g,' ').trim()];
+  const a=s.slice(0,m.index),b=s.slice(m.index+m[0].length);return[...expand(a+m[1]+b),...expand(a+' '+b)]};
+const DROP=/ ((?:à|a)\s+(?:qn|quelqu'un)|qn|qch|quelqu'un|sb's|sb|sth|someone|something|one's|oneself|his|her|my|your|their|son|sa|ses|mon|ma|mes|ton|ta|tes|votre|vos|leur|leurs) /g;
+function norm(s,acc){
+  s=s.toLowerCase().replace(/[’`´]/g,"'").replace(/œ/g,'oe').normalize('NFD');
+  if(!acc)s=s.replace(/[̀-ͯ]/g,'');
+  s=s.normalize('NFC').replace(/[-_/.,;:!?"()]/g,' ');
+  s=' '+s.replace(/\s+/g,'  ')+' ';
+  s=s.replace(DROP,' ').replace(DROP,' ').replace(/\s+/g,' ').trim();
+  s=s.replace(/^(to|a|an|the|un|une|le|la|les|des|du|de la)\s+/,'').replace(/^(l'|d'|de l'|l |d )/,'');
+  return s.replace(/[\s']/g,'');
+}
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function grade(inp,answers){
+  if(!norm(inp,0))return'no';
+  const all=answers.flatMap(expand);let best='no';
+  for(const a of all){
+    if(norm(inp,1)===norm(a,1))return'ok';
+    const x=norm(inp,0),y=norm(a,0);
+    if(x===y)best='acc';
+    else if(best==='no'){const L=y.length,tol=L>=10?2:L>=5?1:0;if(tol&&lev(x,y)<=tol)best='near'}
+  }return best;
+}
+
+/* ===== ÉTAT DU QUIZ ===== */
+const $=id=>document.getElementById(id);
+let sel=new Set(['42']),mode='ef',len=20,G=null;
+
+function header(){
+  const all=CH.flatMap(c=>c.words),p=ready(all),l=level(p),R=50,C=2*Math.PI*R;
+  $('ring').innerHTML=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/>
+   <circle cx="60" cy="60" r="${R}" fill="none" stroke="${l[2]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 60 60)"/>
+   <text x="60" y="68" text-anchor="middle" font-family="Literata,serif" font-weight="700" font-size="26" fill="currentColor">${Math.round(p*100)}%</text>`;
+  const n=Math.floor(Math.sqrt(S.xp/60))+1;
+  $('lvl').textContent=l[1];
+  $('xp').innerHTML=`Niveau ${n} · ${S.xp} pts au total<br>${all.filter(w=>mast(w)>=.6).length}/${all.length} mots acquis`;
+}
+function chapters(){
+  $('chs').innerHTML=CH.map(c=>{const p=ready(c.words),l=level(p),k=c.words.filter(w=>mast(w)>=.6).length;
+    return`<button class="ch${sel.has(c.id)?' sel':''}" data-c="${c.id}" aria-pressed="${sel.has(c.id)}">
+      <div class="n">Chapitre ${esc(c.id)} · ${esc(c.s)}</div><h3>${esc(c.t)}</h3><div class="t">${esc(c.f)}</div>
+      <div class="bar"><i style="width:${p*100}%;background:${l[2]}"></i></div>
+      <div class="meta"><span>${l[1]} · ${Math.round(p*100)}%</span><span>${k}/${c.words.length} acquis</span></div></button>`}).join('');
+}
+$('chs').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);chapters()};
+const segs=(id,at,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[at])};
+segs('mode','m',v=>mode=v);segs('len','n',v=>len=+v);
+
+function build(){
+  let pool=CH.filter(c=>sel.has(c.id)).flatMap(c=>c.words);
+  if(!$('ext').checked)pool=pool.filter(w=>!w.x);
+  if($('weak').checked)pool=pool.filter(w=>mast(w)<.6);
+  const dirs=mode==='mix'?['ef','fe']:[mode];
+  let cand=pool.flatMap(w=>dirs.map(d=>({k:w.k,d,wt:(6-box(w.k,d))**2+1})));
+  const q=[],used=new Set();
+  while(q.length<len&&cand.length){
+    let r=Math.random()*cand.reduce((a,c)=>a+c.wt,0),i=0;
+    while((r-=cand[i].wt)>0&&i<cand.length-1)i++;
+    const c=cand[i];q.push({k:c.k,d:c.d});used.add(c.k);cand=cand.filter(x=>!used.has(x.k));
+  }
+  return q;
+}
+function start(q){
+  if(!q.length){$('msg').textContent=sel.size?'Aucun mot ne correspond (essaie de décocher « mots faibles »).':'Sélectionne au moins un chapitre.';return}
+  $('msg').textContent='';
+  G={q,i:0,score:0,streak:0,best:0,good:0,miss:[]};show('play');ask();
+}
+function show(v){['setup','play','end','list'].forEach(s=>$(s).hidden=s!==v);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v!=='list'&&t.dataset.v==='setup')))}
+function ask(){
+  const it=G.q[G.i],w=W[it.k],ef=it.d==='ef';
+  G.ans=false;G.hint=false;
+  $('dir').innerHTML=ef?'<span style="color:var(--en)">Anglais</span> → <span style="color:var(--fr)">Français</span>':'<span style="color:var(--fr)">Français</span> → <span style="color:var(--en)">Anglais</span>';
+  $('pr').textContent=(ef?w.en:w.fr).join(' · ');$('pr').style.color=ef?'var(--en)':'var(--fr)';
+  $('in').value='';$('in').readOnly=false;$('in').placeholder=ef?'En français…':'In English…';$('in').focus();
+  $('hint').textContent='';$('fb').className='fb';$('ok').hidden=false;$('hb').disabled=false;$('skip').disabled=false;
+  $('qn').textContent=`Question ${G.i+1}/${G.q.length} · case ${box(it.k,it.d)}/5`;
+  $('pg').style.width=(G.i/G.q.length*100)+'%';
+  $('sc').textContent=G.score;$('st').textContent=G.streak;
+}
+$('hb').onclick=()=>{if(G.ans)return;const it=G.q[G.i],w=W[it.k],a=(it.d==='ef'?w.fr:w.en)[0].replace(/[()]/g,'');
+  G.hint=true;$('hb').disabled=true;$('hint').textContent=a.split(' ').map(t=>t[0]+t.slice(1).replace(/[^\s'-]/g,'_')).join('  ');$('in').focus()};
+function answer(skip){
+  if(G.ans)return;G.ans=true;
+  const it=G.q[G.i],w=W[it.k],ef=it.d==='ef',sol=ef?w.fr:w.en;
+  const r=skip?'no':grade($('in').value,sol);
+  const b0=box(it.k,it.d);G.prev={b0,streak:G.streak};
+  let pts=0;
+  if(r!=='no'){pts=r==='near'?6:10;if(G.hint)pts=Math.ceil(pts/2);G.streak++;pts+=Math.min(G.streak-1,10)*2;G.good++;setBox(it.k,it.d,b0+(G.hint?0:1))}
+  else{G.streak=0;setBox(it.k,it.d,b0-2);G.miss.push(it)}
+  G.best=Math.max(G.best,G.streak);G.score+=pts;S.xp+=pts;G.pts=pts;save();
+  const T={ok:'Exact !',acc:'Exact ! (attention aux accents)',near:'Presque : vérifie l\'orthographe',no:skip?'Pas grave, retiens-le :':'Raté'};
+  $('fb').className='fb show '+(r==='no'?'no':r==='near'?'near':'ok');
+  $('fb').innerHTML=`<h4>${T[r]} <span class="pts pop">${pts?'+'+pts:''}</span></h4>
+    <div class="acc">${sol.map(esc).join(' · ')}</div>
+    <div class="muted">${ef?w.en.map(esc).join(' · '):w.fr.map(esc).join(' · ')} — case ${box(it.k,it.d)}/5</div>
+    <div class="row"><button class="go" id="nx" style="font-size:16px">Suivant →</button>${r==='no'&&!skip?'<button id="ov">En fait, j\'avais juste</button>':''}</div>`;
+  $('ok').hidden=true;$('hb').disabled=true;$('skip').disabled=true;$('in').readOnly=true;
+  $('sc').textContent=G.score;$('st').textContent=G.streak;
+  $('nx').onclick=next;$('nx').focus();
+  if($('ov'))$('ov').onclick=()=>{const p=G.prev;G.miss.pop();G.streak=p.streak+1;G.good++;
+    let a=(G.hint?5:10)+Math.min(G.streak-1,10)*2;G.score+=a;S.xp+=a;setBox(it.k,it.d,p.b0+(G.hint?0:1));G.best=Math.max(G.best,G.streak);save();
+    $('fb').className='fb show ok';$('fb').querySelector('h4').innerHTML=`Corrigé, c'est compté juste <span class="pts">+${a}</span>`;$('ov').remove();
+    $('sc').textContent=G.score;$('st').textContent=G.streak;$('nx').focus()};
+}
+function next(){G.i++;G.i<G.q.length?ask():finish()}
+$('ok').onclick=()=>answer(false);$('skip').onclick=()=>answer(true);
+$('in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();G.ans?next():answer(false)}});
+$('quit').onclick=()=>{G.q=G.q.slice(0,G.i+(G.ans?1:0));G.q.length?finish():(show('setup'),refresh())};
+function finish(){
+  const n=G.q.length,acc=Math.round(G.good/n*100),pool=CH.filter(c=>sel.has(c.id)).flatMap(c=>c.words),p=ready(pool),l=level(p);
+  const msg=acc>=90?'Excellent, tu connais ce vocabulaire.':acc>=70?'Bien joué, encore un ou deux tours.':acc>=50?'Ça vient, refais les ratés.':'Relis la liste puis relance un quiz.';
+  $('end').innerHTML=`<div class="qcard"><div class="muted">Score de la session</div><div class="big">${G.score} pts</div><p style="margin:0">${msg}</p>
+    <div class="stats"><div><b>${acc}%</b>réussite</div><div><b>${G.good}/${n}</b>bonnes réponses</div><div><b>${G.best}</b>meilleure série</div><div><b style="color:${l[2]}">${Math.round(p*100)}%</b>${l[1]}</div></div>
+    ${G.miss.length?`<h3 style="margin:0 0 8px">À revoir</h3><table class="stack"><thead><tr><th>Anglais</th><th>Français</th></tr></thead><tbody>${G.miss.map(it=>{const w=W[it.k];return`<tr><td class="e">${w.en.map(esc).join(' · ')}</td><td class="f">${w.fr.map(esc).join(' · ')}</td></tr>`}).join('')}</tbody></table>`:''}
+    <div class="ans">${G.miss.length?'<button class="go" id="rv">Refaire les ratés</button>':''}<button id="ag">Nouveau quiz</button><button id="bk">Retour aux chapitres</button></div></div>`;
+  show('end');refresh();
+  if($('rv'))$('rv').onclick=()=>start(G.miss.slice().sort(()=>Math.random()-.5));
+  $('ag').onclick=()=>start(build());$('bk').onclick=()=>show('setup');
+}
+$('start').onclick=()=>start(build());
+
+/* ===== LISTE ===== */
+function lists(){
+  const q=norm($('q').value||'',0);
+  const mini=(v,c)=>`<span><i style="width:${v*20}%;background:${c}"></i></span>`;
+  $('lists').innerHTML=CH.map(c=>{const ws=c.words.filter(w=>!q||[...w.en,...w.fr].some(s=>norm(s,0).includes(q)));
+    if(!ws.length)return'';
+    return`<h3 style="margin:0 0 6px">${esc(c.id)} · ${esc(c.t)} <span class="muted">${esc(c.f)}</span></h3>
+    <table class="stack"><thead><tr><th>Anglais</th><th>Français</th><th>Maîtrise</th></tr></thead><tbody>${ws.map(w=>`<tr>
+      <td class="e">${w.en.map(esc).join(' · ')}${w.x?'<span class="tag">encadré</span>':''}</td><td class="f">${w.fr.map(esc).join(' · ')}</td>
+      <td><div class="mini">EN→FR ${mini(box(w.k,'ef'),'var(--en)')}</div><div class="mini">FR→EN ${mini(box(w.k,'fe'),'var(--fr)')}</div></td></tr>`).join('')}</tbody></table>`}).join('')||'<p class="muted">Aucun mot trouvé.</p>';
+}
+$('q').oninput=lists;
+$('rst').onclick=()=>$('cf').classList.add('show');$('cfn').onclick=()=>$('cf').classList.remove('show');
+$('cfy').onclick=()=>{S={m:{},xp:0};save();$('cf').classList.remove('show');refresh()};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;
+  if(t.dataset.v==='list'){show('list');lists()}else{show(G&&!$('play').hidden?'play':'setup')}};
+function refresh(){header();chapters();if(!$('list').hidden)lists()}
+refresh();
+}
+</script>
+</body>
+</html>
